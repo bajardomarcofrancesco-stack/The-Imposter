@@ -51,6 +51,18 @@ sub, sup { font-size: 0.75em; line-height: 0; }
 .small { font-size: 13px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; }
 .lab { font-family: var(--mono); font-size: 13px; color: var(--muted); min-width: 52px; }
+details.flyer { margin-bottom: 16px; border: 2px solid var(--ink); border-radius: 10px; background: var(--surface); box-shadow: 4px 4px 0 var(--line); overflow: hidden; }
+details.flyer > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--ink); color: var(--surface); font-family: var(--display); font-weight: 700; font-size: 20px; }
+details.flyer > summary::-webkit-details-marker { display: none; }
+details.flyer > summary .fm { margin-left: auto; font-family: var(--mono); font-weight: 400; font-size: 12px; opacity: 0.85; text-align: right; }
+details.flyer > summary::after { content: '\25BE'; font-size: 16px; transition: transform 0.15s; }
+details.flyer[open] > summary::after { transform: rotate(180deg); }
+.fl-body { padding: 16px 18px 6px; columns: 2 360px; column-gap: 32px; }
+.fl-sec { break-inside: avoid; margin-bottom: 16px; }
+.fl-sec h3 { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 17px; margin: 0 0 4px; }
+.fl-sec h3 b { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 13px; }
+.fl-sec p { margin: 0; max-width: 62ch; }
+.fl-sec.key { border: 2px dashed var(--accent); border-radius: 8px; padding: 10px 12px; }
 details.rules { margin-bottom: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
 details.rules summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
 details.rules ol { margin: 0; padding: 0 14px 12px 34px; display: grid; gap: 6px; max-width: 75ch; }
@@ -227,6 +239,7 @@ body.noscroll { overflow: hidden; }
 <div class="wrap">
   <header class="top" id="top"></header>
   <div id="notice" hidden></div>
+  <div id="rules"></div>
   <div id="view"></div>
   <div id="controls"></div>
 </div>
@@ -2715,7 +2728,23 @@ var Core = (function () {
       title: "Who has the bit?", sub: "A random access test with a hidden impostor.", lang: "Italiano",
       online: "online", connecting: "connecting", offline: "offline",
       rules: "How to play",
-      r1: "Every device is sealed. All but one are the same polygon GPT (the host picks the number of vertices n). One is a classical bit.",
+      flTitle: "Rules of the game",
+      flMeta: "3+ players · one host screen",
+      fl1t: "The story",
+      fl1: "Everyone holds a sealed device that stores one piece of information. All devices are the same polygon system (the host chooses its number of vertices n), except one: a classical bit. Whoever holds the bit is the impostor. The impostor knows it; the honest players only know that they are honest.",
+      fl2t: "The test",
+      fl2: "Alice receives a message a in {1,2,3} and prepares a state. Bob receives a question b in {bset} and measures an effect, which gives an outcome x in {1,2}. The pair (a,b) is won when x equals the goal F(a,b), the coloured table shown by the host. Your score is the average probability of winning over the {pairs} pairs.",
+      fl3t: "Your strategy",
+      fl3: "On your device you see a picture: blue points are states, orange points are effects. Drag each message a onto the state Alice prepares for it, and each question b onto the effect Bob measures (its complement, drawn dashed, gives x=2). Place all {toks} numbers, then press Lock strategy. You can unlock and change it until the host shows the statistics.",
+      fl4t: "Statistics",
+      fl4: "When the strategies are locked, the host shows the statistics: every player is a card with an icon, a name, a score and a small grid of the {pairs} pairs (✓ always won, ✗ always lost, a percentage in between). Your own device also records what you measured. The host may call another attempt, so you can improve or hide better.",
+      fl5t: "The clue",
+      fl5: "A classical bit can never score more than {cap} on the standard table. A polygon can beat it, although the more vertices it has, the lower its best score tends to be. So a score above {cap} proves honesty; a lower score proves nothing, because an honest player can also play badly. The impostor tries to look like everybody else.",
+      fl6t: "Vote and win",
+      fl6: "When the host opens the voting, tap Suspect on the card of the player you think holds the bit (not on your own). Then the host reveals the result. The honest players win only if the impostor gets strictly more votes than anyone else. With a tie, or if somebody else is accused, the impostor wins.",
+      fl7t: "Host corner",
+      fl7: "Choose the polygon and the goal table, add bots if you are few (at least 3 players are needed) and press Start game. Show the statistics when the strategies are locked, then open the voting. Click a card to see that player’s strategy on the big screen.",
+            r1: "Every device is sealed. All but one are the same polygon GPT (the host picks the number of vertices n). One is a classical bit.",
       r2: "Alice gets a message a in {1,2,3} and prepares one of your states. Bob gets a question b in {1,2} and measures. You choose which state goes with each a and which measurement with each b.",
       r3: "Your score is the average probability of success over the six pairs (a,b): the chance that Bob's outcome x equals the goal F(a,b). A classical bit can never beat 5/6. A polygon can, but the more vertices it has, the lower its best score falls.",
       r4: "When everyone has locked a strategy the statistics appear. Compare them, then vote on who holds the bit.",
@@ -2754,7 +2783,23 @@ var Core = (function () {
       title: "Chi ha il bit?", sub: "Un random access test con un impostore nascosto.", lang: "English",
       online: "online", connecting: "connessione", offline: "offline",
       rules: "Come si gioca",
-      r1: "Ogni dispositivo è sigillato. Tutti tranne uno sono la stessa GPT poligonale (l'host sceglie il numero di vertici n). Uno è un bit classico.",
+      flTitle: "Regole del gioco",
+      flMeta: "3+ giocatori · uno schermo per l’host",
+      fl1t: "La storia",
+      fl1: "Ognuno ha un dispositivo sigillato che conserva un’informazione. Tutti i dispositivi sono lo stesso sistema poligonale (l’host sceglie il numero di vertici n), tranne uno: un bit classico. Chi ha il bit è l’impostore. L’impostore lo sa; i giocatori onesti sanno solo di essere onesti.",
+      fl2t: "Il test",
+      fl2: "Alice riceve un messaggio a in {1,2,3} e prepara uno stato. Bob riceve una domanda b in {bset} e misura un effetto, che dà un esito x in {1,2}. La coppia (a,b) è vinta quando x coincide con l’obiettivo F(a,b), la tabella colorata mostrata dall’host. Il tuo punteggio è la probabilità media di vittoria sulle {pairs} coppie.",
+      fl3t: "La tua strategia",
+      fl3: "Sul tuo dispositivo vedi un disegno: i punti blu sono gli stati, quelli arancioni gli effetti. Trascina ogni messaggio a sullo stato che Alice prepara, e ogni domanda b sull’effetto che Bob misura (il suo complementare, tratteggiato, dà x=2). Piazza tutti e {toks} i numeri, poi premi Blocca la strategia. Puoi sbloccarla e cambiarla finché l’host non mostra le statistiche.",
+      fl4t: "Statistiche",
+      fl4: "Quando le strategie sono bloccate, l’host mostra le statistiche: ogni giocatore è una carta con icona, nome, punteggio e una piccola griglia delle {pairs} coppie (✓ sempre vinta, ✗ sempre persa, una percentuale nel mezzo). Il tuo dispositivo registra anche ciò che hai misurato. L’host può chiamare un altro tentativo, per migliorare o nascondersi meglio.",
+      fl5t: "L’indizio",
+      fl5: "Un bit classico non supera mai {cap} sulla tabella standard. Un poligono sì, anche se più vertici ha, più il suo punteggio migliore tende a scendere. Quindi un punteggio sopra {cap} prova l’onestà; uno più basso non prova niente, perché anche un onesto può giocare male. L’impostore cerca di somigliare a tutti gli altri.",
+      fl6t: "Vota e vinci",
+      fl6: "Quando l’host apre la votazione, premi Sospetta sulla carta di chi pensi abbia il bit (non sulla tua). Poi l’host rivela il risultato. I giocatori onesti vincono solo se l’impostore riceve strettamente più voti di chiunque altro. Con un pareggio, o se viene accusato un altro, vince l’impostore.",
+      fl7t: "Angolo dell’host",
+      fl7: "Scegli il poligono e la tabella obiettivo, aggiungi bot se siete pochi (servono almeno 3 giocatori) e premi Avvia partita. Mostra le statistiche quando le strategie sono bloccate, poi apri la votazione. Clicca una carta per vedere la strategia di quel giocatore sullo schermo grande.",
+            r1: "Ogni dispositivo è sigillato. Tutti tranne uno sono la stessa GPT poligonale (l'host sceglie il numero di vertici n). Uno è un bit classico.",
       r2: "Alice riceve un messaggio a in {1,2,3} e prepara uno dei tuoi stati. Bob riceve una domanda b in {1,2} e misura. Scegli quale stato associare a ogni a e quale misura a ogni b.",
       r3: "Il tuo punteggio è la probabilità media di successo sulle sei coppie (a,b): la probabilità che l'esito x di Bob coincida con l'obiettivo F(a,b). Un bit classico non supera mai 5/6. Un poligono sì, ma più vertici ha, più il suo punteggio migliore scende.",
       r4: "Quando tutti hanno bloccato una strategia compaiono le statistiche. Confrontatele, poi votate chi ha il bit.",
@@ -3383,6 +3428,17 @@ var nmEl = o.viewable ? '<button type="button" class="nmbtn" data-act="view" dat
   }
 
   /* ----- chrome ----- */
+  function rulesHTML() {
+    var v = { bset: NB === 2 ? '{1,2}' : '{1,2,3}', cap: NB === 2 ? '5/6 (83%)' : '7/9 (78%)' }, i, h = '';
+    for (i = 1; i <= 7; i++) h += '<div class="fl-sec' + (i === 5 ? ' key' : '') + '"><h3><b>' + i + '</b>' + esc(t('fl' + i + 't')) + '</h3><p>' + esc(t('fl' + i, v)) + '</p></div>';
+    return '<details class="flyer" id="flyer"><summary>' + esc(t('flTitle')) + '<span class="fm">' + esc(t('flMeta')) + '</span></summary><div class="fl-body">' + h + '</div></details>';
+  }
+  function renderRules(phase) {
+    var el = $('rules'), d = $('flyer'), was = d ? d.open : null, html = rulesHTML();
+    if (el._h !== html) { el.innerHTML = html; el._h = html; d = $('flyer'); if (was !== null) d.open = was; }
+    var early = phase === 'lobby' || phase === 'join';
+    if (G.flyerEarly !== early) { G.flyerEarly = early; d.open = early; }
+  }
   function renderTop() {
     var chip = '<span class="chip ' + (G.status === 'online' ? 'on' : G.status === 'offline' ? 'off' : '') + '">● ' + esc(t(G.status)) + '</span>';
     if (JOIN) chip = '';
@@ -3396,10 +3452,11 @@ var nmEl = o.viewable ? '<button type="button" class="nmbtn" data-act="view" dat
     return '<div class="card"><h2>' + esc(t('joinHere')) + '</h2><p class="hint">' + esc(t('codeHelp')) + '</p><div class="row"><input id="codeIn" class="codein" type="text" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="' + esc(t('codePh')) + '" placeholder="' + esc(t('codePh')) + '"><button class="btn" type="button" data-act="gocode">' + esc(t('go')) + '</button></div></div>';
   }
   function doRender() {
-    if (JOIN) { document.documentElement.lang = lang; document.body.className = ''; renderTop(); $('notice').hidden = true; setHTML($('view'), joinHTML()); setHTML($('controls'), ''); return; }
+    if (JOIN) { document.documentElement.lang = lang; document.body.className = ''; renderTop(); renderRules('join'); $('notice').hidden = true; setHTML($('view'), joinHTML()); setHTML($('controls'), ''); return; }
     document.documentElement.lang = lang;
     document.body.className = IS_HOST ? 'host' : '';
     renderTop();
+    renderRules(IS_HOST ? H.phase : (P.pub ? P.pub.phase : 'lobby'));
     var n = $('notice'), warn = G.status === 'offline';
     n.hidden = !warn; n.className = 'notice warn'; n.textContent = warn ? t('offline') + ' · ' + (BROKERS[IS_HOST ? H.broker : HASH.broker] || BROKERS[0]).name : '';
     if (IS_HOST) { renderHostView(); renderHostControls(); }
